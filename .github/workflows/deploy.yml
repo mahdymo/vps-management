@@ -33,7 +33,11 @@ jobs:
       - name: Wazuh override drift check
         run: |
           if [ -d /opt/wazuh/wazuh-docker/single-node ]; then
+            MESH_IP=$(sudo netbird status | awk -F': *' '/NetBird IP/ {print $2}' | cut -d/ -f1)
+            [[ "$MESH_IP" =~ ^100\. ]] || { echo "no mesh IP — skipping"; exit 0; }
             sudo cp /opt/vps-management/wazuh/docker-compose.override.yml \
+                    /opt/wazuh/wazuh-docker/single-node/docker-compose.override.yml
+            sudo sed -i "s/100\.64\.0\.10/$MESH_IP/g" \
                     /opt/wazuh/wazuh-docker/single-node/docker-compose.override.yml
             cd /opt/wazuh/wazuh-docker/single-node
             sudo docker compose up -d

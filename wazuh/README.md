@@ -7,6 +7,17 @@ agent-facing ports to the NetBird mesh IP only — nothing SIEM-related touches 
 ## Install
 
 ```bash
+sudo bash scripts/15-wazuh-install.sh            # auto-detects the mesh IP via `netbird status`
+# or pass it explicitly:
+sudo bash scripts/15-wazuh-install.sh 100.x.y.z
+```
+
+The script automates everything below: clone, kernel setting, certs, override with your
+real mesh IP, removal of the default public port bindings, `docker compose up -d`.
+
+### Manual install (what the script does)
+
+```bash
 sudo mkdir -p /opt/wazuh && cd /opt/wazuh
 sudo git clone https://github.com/wazuh/wazuh-docker.git
 cd wazuh-docker
@@ -23,7 +34,12 @@ sudo docker compose -f generate-indexer-certs.yml run --rm generator
 
 # apply our sizing/network override
 sudo cp /path/to/vps-management/wazuh/docker-compose.override.yml .
-# edit the override: set NETBIRD_IP to this host's mesh IP (from `netbird status`)
+# edit the override: replace 100.64.0.10 with this host's mesh IP (from `netbird status`)
+
+# IMPORTANT: compose MERGES port lists — delete the default `ports:` entries for
+# wazuh.manager and wazuh.dashboard from the base docker-compose.yml, otherwise
+# the agent ports stay bound to 0.0.0.0 alongside the mesh-only ones.
+# (15-wazuh-install.sh does this edit for you.)
 
 sudo docker compose up -d
 ```

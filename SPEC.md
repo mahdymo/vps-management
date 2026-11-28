@@ -52,6 +52,7 @@ it is restricted to the mesh range `100.64.0.0/10` in both ufw and (documented) 
 ├── scripts/
 │   ├── 00-base-setup.sh             # base provisioning (see §6.1)
 │   ├── 10-netbird-install.sh        # NetBird quickstart wrapper (see §6.2)
+│   ├── 15-wazuh-install.sh          # Wazuh single-node deploy (see §6.10)
 │   ├── 20-portainer-install.sh      # Portainer CE stack deploy (see §6.9)
 │   └── backup-volumes.sh            # restic → OCI Object Storage (see §6.3)
 ├── netbird/
@@ -140,8 +141,9 @@ Designed to be copied into `wazuh-docker/single-node/` (service names: `wazuh.in
 - Triggers: push to `main`, `workflow_dispatch`; `runs-on: self-hosted`; concurrency group with
   `cancel-in-progress: false`.
 - Steps: checkout → rsync repo to `/opt/vps-management` (delete-excluded `.git`) → copy the Wazuh
-  override into `/opt/wazuh/wazuh-docker/single-node/` and `docker compose up -d` there **only if
-  that directory exists** (graceful skip otherwise).
+  override into `/opt/wazuh/wazuh-docker/single-node/`, substitute the real mesh IP (from
+  `netbird status`) for the `100.64.0.10` placeholder, and `docker compose up -d` there
+  **only if that directory exists** (graceful skip otherwise).
 - Header comments document one-time self-hosted runner setup (Linux ARM64, as a service).
 
 ### 6.7 `netbird/README.md`
@@ -166,6 +168,19 @@ Designed to be copied into `wazuh-docker/single-node/` (service names: `wazuh.in
   `docker compose up -d` there; idempotent (safe to re-run).
 - Prints next steps: SSH-tunnel / mesh-IP access, admin user creation, adding this repo as a
   polling Git stack (pointer to `portainer/README.md`), backup coverage note.
+
+### 6.10 `scripts/15-wazuh-install.sh`
+- Requires root, Docker and git; mesh IP from `$1` or auto-detected via `netbird status`
+  (validated as `100.x.y.z`), fails fast with guidance if unavailable.
+- Clones `wazuh/wazuh-docker` into `/opt/wazuh/wazuh-docker` at the latest stable tag
+  (pre-release tags excluded) if absent; keeps an existing checkout otherwise.
+- Sets and persists `vm.max_map_count=262144`; generates indexer certs only if missing
+  (idempotent).
+- Copies the override into `single-node/` and substitutes the real mesh IP for `100.64.0.10`.
+- Strips the default `ports:` entries for `wazuh.manager`/`wazuh.dashboard` from the base
+  compose (compose merges port lists — without this the agent ports stay on `0.0.0.0`).
+- Runs `docker compose up -d`, prints the `ss -tlnp` binding verification and next steps
+  (dashboard URL, default-cred warning, agent enrolment pointer).
 
 ## 7. Acceptance criteria (agent must self-verify)
 
