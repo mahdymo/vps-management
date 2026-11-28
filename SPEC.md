@@ -118,7 +118,9 @@ Designed to be copied into `wazuh-docker/single-node/` (service names: `wazuh.in
 - `wazuh.indexer`: `OPENSEARCH_JAVA_OPTS=-Xms1g -Xmx1g`, `mem_limit: 2g`, reservation 1g.
 - `wazuh.manager`: `mem_limit: 2g`; ports **1514, 1515, 514/udp** bound to `100.64.0.10`
   (placeholder, commented); `55000` bound to `127.0.0.1`.
-- `wazuh.dashboard`: `mem_limit: 512m`; port `443:5601` bound to `100.64.0.10` (placeholder).
+- `wazuh.dashboard`: `mem_limit: 512m`; port `5601:5601` bound to `100.64.0.10` (placeholder).
+  Host port 443 is Traefik's (NetBird) and MUST NOT be used, not even mesh-IP-bound —
+  Traefik's `0.0.0.0:443` wildcard blocks specific-IP binds on the same port.
 - `wazuh/README.md` documents: clone wazuh-docker, checkout the latest **stable** tag with
   `$(git tag -l 'v*' | grep -Ev 'beta|rc|alpha' | sort -V | tail -1)` (unfiltered `tail -1`
   would select v5.0.0 pre-release tags), set `vm.max_map_count=262144` (persisted via

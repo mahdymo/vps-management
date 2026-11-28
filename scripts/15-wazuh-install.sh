@@ -88,6 +88,6 @@ ss -tlnp | grep -E '1514|1515|5601' || echo "    (nothing yet — containers may
 
 echo
 echo "==> Wazuh is up."
-echo "    - Dashboard: https://$MESH_IP  (reachable over the NetBird mesh only)"
+echo "    - Dashboard: https://$MESH_IP:5601  (reachable over the NetBird mesh only)"
 echo "    - Default creds: admin:SecretPassword — CHANGE IMMEDIATELY (see wazuh/README.md)"
 echo "    - Enrol agents with WAZUH_MANAGER=$MESH_IP (see wazuh/README.md)"

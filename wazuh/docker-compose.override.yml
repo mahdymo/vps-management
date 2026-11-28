@@ -27,6 +27,7 @@ services:
   wazuh.dashboard:
     mem_limit: 512m
     ports:
-      # Reach the UI over the mesh: https://<netbird-ip>
+      # Reach the UI over the mesh: https://<netbird-ip>:5601
+      # Host port 443 belongs to NetBird's Traefik — do NOT map it here.
       # Replace 100.64.0.10 with your NetBird IP.
-      - "100.64.0.10:443:5601"
+      - "100.64.0.10:5601:5601"

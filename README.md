@@ -39,6 +39,7 @@ Target host: `VM.Standard.A1.Flex` (ARM64), **2 OCPU / 12 GB RAM**, Ubuntu 24.04
 | 3478 | UDP | STUN | Public |
 | 49152–65535 | UDP | TURN relay fallback | Public |
 | 1514, 1515 | TCP | Wazuh agents → manager | **NetBird mesh only** (bound to mesh IP, see override) |
+| 5601 | TCP | Wazuh dashboard | **NetBird mesh only** (443 stays with Traefik) |
 | 55000 | TCP | Wazuh API | localhost only |
 | 9443 | TCP | Portainer | localhost only (SSH tunnel or mesh IP) |
 

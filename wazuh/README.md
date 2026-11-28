@@ -44,7 +44,7 @@ sudo cp /path/to/vps-management/wazuh/docker-compose.override.yml .
 sudo docker compose up -d
 ```
 
-Dashboard: `https://<mesh-ip>:443` (over NetBird) — default creds `admin:SecretPassword`, change immediately.
+Dashboard: `https://<mesh-ip>:5601` (over NetBird — host 443 belongs to NetBird's Traefik) — default creds `admin:SecretPassword`, change immediately.
 
 ## Deploy agents (on every project VM + your laptop)
 
