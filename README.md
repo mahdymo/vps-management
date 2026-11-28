@@ -8,9 +8,9 @@ Infrastructure-as-code for the Oracle Cloud Always Free server running:
 
 Target host: `VM.Standard.A1.Flex` (ARM64), **2 OCPU / 12 GB RAM**, Ubuntu 24.04 (aarch64), 100 GB boot volume.
 
-> Oracle halved the Always Free A1 allowance from 4 OCPU/24 GB to **2 OCPU/12 GB** in June 2026.
-> Every compose file here sets memory limits sized for 12 GB. Verify your own tenancy under
-> *Governance → Limits, Quotas and Usage* before provisioning.
+> Oracle halved the Always Free A1 allowance from 4 OCPU/24 GB to **2 OCPU/12 GB** in June 2026 —
+> **older guides citing 24 GB are outdated.** Every compose file here sets memory limits sized for
+> 12 GB. Verify your own tenancy under *Governance → Limits, Quotas and Usage* before provisioning.
 
 ## Layout
 

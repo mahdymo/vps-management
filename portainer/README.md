@@ -15,11 +15,9 @@ Open `https://localhost:9443` via SSH tunnel (see compose file comments), create
 2. Repository URL: `https://github.com/mahdymo/vps-management`
    - Reference: `refs/heads/main`
    - Compose path: e.g. `portainer/docker-compose.yml`
-3. Enable **Automatic updates**:
-   - **GitOps updates** (poll every N minutes), or
-   - **Webhook**: copy the webhook URL and add it in GitHub → repo *Settings → Webhooks*
-     (content type `application/json`, just the push event). Webhooks need Portainer reachable
-     from GitHub — prefer polling if you keep Portainer on localhost/mesh.
+3. Enable **Automatic updates → GitOps updates (polling)** — e.g. every 5 minutes.
+   **Webhooks are deliberately not used**: they require inbound exposure of Portainer to GitHub,
+   which violates the mesh-only rule (§3 of SPEC.md). Polling dials out over HTTPS — zero inbound.
 4. One stack per compose file (`portainer`, later any app stacks you add under `stacks/`).
 
 Now `git push` → Portainer pulls → stack redeploys. No SSH needed for routine changes.

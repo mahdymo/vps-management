@@ -1,9 +1,14 @@
 # NetBird (self-hosted control plane)
 
-Installed by `scripts/10-netbird-install.sh` into `/opt/netbird` using the official quickstart.
+Installed by `scripts/10-netbird-install.sh` into `/opt/netbird` using the official quickstart
+(`getting-started.sh` — the older Zitadel-based `getting-started-with-zitadel.sh` is legacy).
 Current releases ship a **single `netbird-server` container** (management + signal + relay +
-embedded IdP with local users) plus `dashboard` and `traefik` — no external Zitadel/Keycloak
+embedded IdP/Dex with local users) plus `dashboard` and `traefik` — no external Zitadel/Keycloak
 needed for a personal mesh.
+
+During the quickstart prompts: choose reverse proxy **`[0]` Traefik** (included in the stack,
+automatic Let's Encrypt via TLS-ALPN-01), and answer **N** to both the optional NetBird Proxy
+service and CrowdSec — neither is part of this setup.
 
 ## Ports (must be open in OCI security list AND ufw)
 
@@ -16,7 +21,9 @@ needed for a personal mesh.
 
 ## After install
 
-1. Log into `https://<NETBIRD_DOMAIN>` with the printed credentials; **change the password**.
+1. Open `https://<NETBIRD_DOMAIN>` — you are redirected to **`/setup`** to create the first
+   admin user (the embedded IdP starts with zero users; the installer no longer prints credentials).
+   Set a strong, unique password.
 2. Create users directly in the dashboard (local users) — add Google/Entra SSO later only if wanted.
 3. Create setup keys:
    - `servers` — reusable, unlimited use, 1-year expiry → project VMs
@@ -42,7 +49,7 @@ needed for a personal mesh.
 - [ ] Setup keys set to expire; rotate every 90 days
 - [ ] Peer approval enabled for new devices (dashboard → Settings)
 - [ ] MFA on your NetBird admin account (and on any external IdP you add later)
-- [ ] `/opt/netbird` backed up by `scripts/backup-volumes.sh` (config, certs, Zitadel/IdP state)
+- [ ] `/opt/netbird` backed up by `scripts/backup-volumes.sh` (config, certs, embedded IdP state)
 
 ## Files worth knowing (inside /opt/netbird)
 

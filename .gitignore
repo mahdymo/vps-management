@@ -2,5 +2,6 @@
 .env
 *.env
 .restic-env
-backup.log
+*.log
 .DS_Store
+Thumbs.db
