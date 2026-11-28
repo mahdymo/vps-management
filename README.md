@@ -18,6 +18,7 @@ Target host: `VM.Standard.A1.Flex` (ARM64), **2 OCPU / 12 GB RAM**, Ubuntu 24.04
 ├── scripts/
 │   ├── 00-base-setup.sh        # Docker, firewall, hardening
 │   ├── 10-netbird-install.sh   # NetBird quickstart wrapper
+│   ├── 20-portainer-install.sh # Portainer CE stack deploy
 │   └── backup-volumes.sh       # restic → OCI Object Storage (free 20 GB)
 ├── netbird/                    # notes + post-install hardening (quickstart writes its own compose)
 ├── wazuh/
@@ -50,7 +51,7 @@ Open these in **both** the OCI security list/NSG *and* the host firewall (`scrip
 4. Enrol this VM, all project VMs and your laptop: `netbird up --setup-key <KEY>`
 5. Verify mesh (`netbird status`), then restrict/close public SSH
 6. Wazuh: see `wazuh/README.md` (clone wazuh-docker, drop in the override, `docker compose up -d`)
-7. Portainer: `docker compose -f portainer/docker-compose.yml up -d` → add this repo as a Git stack
+7. Portainer: `sudo bash scripts/20-portainer-install.sh` → add this repo as a Git stack (polling)
 8. `scripts/backup-volumes.sh` on a cron (see header comments)
 
 ## Rebuild-from-scratch (idle-reclaim insurance)

@@ -3,9 +3,11 @@
 ## Bring it up
 
 ```bash
-sudo mkdir -p /opt/stacks && cd /opt/stacks
-sudo docker compose -f /path/to/vps-management/portainer/docker-compose.yml up -d
+sudo bash scripts/20-portainer-install.sh
 ```
+
+The script copies `docker-compose.yml` to `/opt/stacks/portainer/` and runs
+`docker compose up -d` there (idempotent — safe to re-run after edits).
 
 Open `https://localhost:9443` via SSH tunnel (see compose file comments), create the admin user.
 

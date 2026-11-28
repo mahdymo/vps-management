@@ -52,6 +52,7 @@ it is restricted to the mesh range `100.64.0.0/10` in both ufw and (documented) 
 ├── scripts/
 │   ├── 00-base-setup.sh             # base provisioning (see §6.1)
 │   ├── 10-netbird-install.sh        # NetBird quickstart wrapper (see §6.2)
+│   ├── 20-portainer-install.sh      # Portainer CE stack deploy (see §6.9)
 │   └── backup-volumes.sh            # restic → OCI Object Storage (see §6.3)
 ├── netbird/
 │   └── README.md                    # ports, setup keys, ACL hardening checklist, SSH lockdown
@@ -158,6 +159,13 @@ Designed to be copied into `wazuh-docker/single-node/` (service names: `wazuh.in
   numbered deploy order (00 → DNS → 10 → enrol → lockdown → wazuh → portainer → backup);
   "rebuild from scratch" section (restore from restic, <1h target); note that Oracle's Always Free
   A1 is now 2 OCPU/12 GB with a warning that older guides citing 24 GB are outdated.
+
+### 6.9 `scripts/20-portainer-install.sh`
+- Requires root and Docker; fails fast with a pointer to `00-base-setup.sh` if Docker is missing.
+- Copies `portainer/docker-compose.yml` to `/opt/stacks/portainer/` and runs
+  `docker compose up -d` there; idempotent (safe to re-run).
+- Prints next steps: SSH-tunnel / mesh-IP access, admin user creation, adding this repo as a
+  polling Git stack (pointer to `portainer/README.md`), backup coverage note.
 
 ## 7. Acceptance criteria (agent must self-verify)
 
