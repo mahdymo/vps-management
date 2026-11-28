@@ -1,0 +1,6 @@
+# never commit secrets or runtime state
+.env
+*.env
+.restic-env
+backup.log
+.DS_Store

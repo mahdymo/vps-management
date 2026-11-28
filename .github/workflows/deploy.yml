@@ -1,0 +1,52 @@
+# GitOps redeploy via a self-hosted runner ON the Oracle VM.
+#
+# Why a self-hosted runner (instead of SSH from GitHub-hosted runners)?
+# The server has no public SSH after hardening — but a self-hosted runner dials OUT to GitHub
+# over HTTPS, so pushes to main trigger redeploys with zero inbound exposure.
+#
+# One-time setup on the server:
+#   GitHub repo → Settings → Actions → Runners → New self-hosted runner (Linux ARM64)
+#   Follow the printed steps; install as a service (sudo ./svc.sh install && sudo ./svc.sh start)
+#
+# Portainer-managed stacks don't need this workflow (Portainer polls the repo itself);
+# this covers everything Portainer doesn't manage (NetBird config drift, scripts, wazuh overrides).
+
+name: deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-main
+  cancel-in-progress: false
+
+jobs:
+  redeploy:
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Sync repo to /opt/vps-management
+        run: |
+          sudo rsync -a --delete --exclude '.git' ./ /opt/vps-management/
+
+      - name: Portainer stack refresh
+        run: |
+          # Portainer polls the repo on its own schedule; force an immediate refresh
+          # only if you manage stacks via its API (optional — fill in when ready).
+          # curl -X POST -H "X-API-Key: $PORTAINER_TOKEN" \
+          #   https://localhost:9443/api/stacks/<id>/git/redeploy ...
+          echo "Portainer handles compose stacks via GitOps polling/webhook."
+
+      - name: Wazuh override drift check
+        run: |
+          if [ -d /opt/wazuh/wazuh-docker/single-node ]; then
+            sudo cp /opt/vps-management/wazuh/docker-compose.override.yml \
+                    /opt/wazuh/wazuh-docker/single-node/docker-compose.override.yml
+            cd /opt/wazuh/wazuh-docker/single-node
+            sudo docker compose up -d
+          else
+            echo "wazuh-docker not cloned yet — skipping"
+          fi

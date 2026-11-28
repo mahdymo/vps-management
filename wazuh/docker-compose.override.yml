@@ -1,0 +1,32 @@
+# docker-compose.override.yml — drop into wazuh-docker/single-node/ BEFORE `docker compose up -d`
+# Sized for Oracle A1.Flex: 2 OCPU / 12 GB RAM total (NetBird + Portainer share the box).
+#
+# Set NETBIRD_IP to this host's NetBird mesh IP (`netbird status`), e.g. 100.64.0.10.
+# Agent ports then listen ONLY on the mesh — never the public interface.
+
+services:
+  wazuh.indexer:
+    environment:
+      # Default image heap is 1g already on small nodes; pin it explicitly.
+      - "OPENSEARCH_JAVA_OPTS=-Xms1g -Xmx1g"
+    mem_limit: 2g
+    mem_reservation: 1g
+
+  wazuh.manager:
+    mem_limit: 2g
+    mem_reservation: 512m
+    ports:
+      # Agent comms — mesh only. Replace 100.64.0.10 with your NetBird IP.
+      - "100.64.0.10:1514:1514"
+      - "100.64.0.10:1515:1515"
+      # Syslog listener (agentless devices) — mesh only.
+      - "100.64.0.10:514:514/udp"
+      # Registration + API — localhost only.
+      - "127.0.0.1:55000:55000"
+
+  wazuh.dashboard:
+    mem_limit: 512m
+    ports:
+      # Reach the UI over the mesh: https://<netbird-ip>
+      # Replace 100.64.0.10 with your NetBird IP.
+      - "100.64.0.10:443:5601"

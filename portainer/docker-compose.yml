@@ -1,0 +1,25 @@
+# Portainer CE — container management + GitOps stacks from this repo.
+#
+# Default: bound to localhost. Reach it from your laptop with:
+#   ssh -L 9443:localhost:9443 ubuntu@<public-ip>
+# Once the NetBird mesh is up, rebind to your mesh IP instead:
+#   - "100.64.0.10:9443:9443"
+# and open https://<mesh-ip>:9443 from any peer. Never expose 9443 publicly.
+
+services:
+  portainer:
+    image: portainer/portainer-ce:lts
+    container_name: portainer
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - /etc/localtime:/etc/localtime:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - portainer_data:/data
+    ports:
+      - "127.0.0.1:9443:9443"
+    mem_limit: 256m
+
+volumes:
+  portainer_data:
