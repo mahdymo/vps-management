@@ -59,6 +59,21 @@ Agents reach the manager on **1514/1515 over the mesh** — verify with `netbird
 `sudo ss -tlnp | grep -E '1514|1515|5601'` on the server: every listener must show the mesh IP
 (or `127.0.0.1` for 55000) — **no `0.0.0.0` bindings**.
 
+## Troubleshooting
+
+- **Dashboard UI: `EACCES: permission denied, open '.../wazuh.yml'`** when saving settings
+  (e.g. the "remember IP" toggle) — the sudo-cloned config is root-owned but the dashboard
+  container runs as a non-root user. Fix:
+  ```bash
+  cd /opt/wazuh/wazuh-docker/single-node
+  DUID=$(sudo docker compose exec -T wazuh.dashboard id -u)
+  sudo chown -R "$DUID":"$DUID" config/wazuh_dashboard
+  ```
+  (`15-wazuh-install.sh` does this automatically.)
+- **Indexer container restart-looping** — `vm.max_map_count` not set; see Install above.
+- **`Bind for 0.0.0.0:443 failed`** — host 443 is NetBird's Traefik; the dashboard uses
+  mesh-IP:5601 (the override is already correct — re-copy it if you edited it).
+
 ## Memory budget
 
 | Container | Heap/limit |

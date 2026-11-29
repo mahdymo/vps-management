@@ -181,7 +181,9 @@ Designed to be copied into `wazuh-docker/single-node/` (service names: `wazuh.in
 - Copies the override into `single-node/` and substitutes the real mesh IP for `100.64.0.10`.
 - Strips the default `ports:` entries for `wazuh.manager`/`wazuh.dashboard` from the base
   compose (compose merges port lists — without this the agent ports stay on `0.0.0.0`).
-- Runs `docker compose up -d`, prints the `ss -tlnp` binding verification and next steps
+- Runs `docker compose up -d`, then chowns `config/wazuh_dashboard` to the dashboard
+  container's uid (a root-owned clone makes the UI fail settings saves with `EACCES`),
+  prints the `ss -tlnp` binding verification and next steps
   (dashboard URL, default-cred warning, agent enrolment pointer).
 
 ## 7. Acceptance criteria (agent must self-verify)

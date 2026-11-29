@@ -82,6 +82,14 @@ PY
 echo "==> docker compose up -d"
 (cd "$NODE_DIR" && docker compose up -d)
 
+# --- dashboard config ownership -----------------------------------------------------------
+# The dashboard container runs as a non-root user; a sudo-cloned repo leaves
+# config/wazuh_dashboard root-owned, and UI settings changes then fail with
+# "EACCES: permission denied, open '.../wazuh.yml'".
+echo "==> Making wazuh_dashboard config writable by the container user"
+DUID="$(cd "$NODE_DIR" && docker compose exec -T wazuh.dashboard id -u 2>/dev/null || echo 1000)"
+chown -R "$DUID":"$DUID" "$NODE_DIR/config/wazuh_dashboard"
+
 echo
 echo "==> Verifying bindings (must show $MESH_IP or 127.0.0.1 — never 0.0.0.0):"
 ss -tlnp | grep -E '1514|1515|5601' || echo "    (nothing yet — containers may still be starting; re-check in a minute)"
